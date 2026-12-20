@@ -13,3 +13,4 @@ void hienThi() const override {
          << " - Don gia: " << fixed << setprecision(0) << donGiaNgay
          << " + Phu cap: " << phuCapQuanLyNgay << " VND/ngay)";
 }
+i dont understand anything, íts so hard
