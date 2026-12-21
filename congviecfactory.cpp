@@ -1,9 +1,9 @@
-#include "CongViecFactory.h"
-#include "CongViecLapTrinh.h"
-#include "CongViecKiemThu.h"
-#include "NhomCongViec.h"
+#include "congviecfactory.h"
+#include "congvieclaptrinh.h"
+#include "congvieckiemthu.h"
+#include "nhomcongviec.h"
 
-CongViec* CongViecFactory::taoCongViec(
+CongViec* congviecfactory::taoCongViec(
     LoaiCongViec loai,
     const std::string& ma,
     const std::string& ten,
@@ -23,6 +23,6 @@ CongViec* CongViecFactory::taoCongViec(
     }
 }
 
-CongViec* CongViecFactory::taoNhomCongViec(const std::string& ma, const std::string& ten) {
+CongViec* congviecfactory::taoNhomCongViec(const std::string& ma, const std::string& ten) {
     return new NhomCongViec(ma, ten);
 }
