@@ -2,8 +2,8 @@
 #define CONGVIECFACTORY_H
 
 #include <string>
-#include "CongViec.h"
-#include "NhanSu.h"
+#include "congviec.h"
+#include "nhansu.h"
 
 enum class LoaiCongViec {
     LAP_TRINH = 1,
@@ -11,9 +11,9 @@ enum class LoaiCongViec {
     NHOM = 3
 };
 
-class CongViecFactory {
+class congviecfactory {
 public:
-    // T?o nhanh công vi?c don ho?c nhóm công vi?c
+    // T?o nhanh cÃ´ng vi?c don ho?c nhÃ³m cÃ´ng vi?c
     static CongViec* taoCongViec(
         LoaiCongViec loai,
         const std::string& ma,
@@ -23,7 +23,7 @@ public:
         double phanTramHoanThanh = 0.0
     );
 
-    // Overload ti?n l?i khi t?o nhóm công vi?c (ch? c?n mã và tên)
+    // Overload ti?n l?i khi t?o nhÃ³m cÃ´ng vi?c (ch? c?n mÃ£ vÃ  tÃªn)
     static CongViec* taoNhomCongViec(const std::string& ma, const std::string& ten);
 };
 
