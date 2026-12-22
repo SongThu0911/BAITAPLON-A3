@@ -7,8 +7,8 @@ class CongViecLapTrinh : public CongViecDon {
 protected:
     string congNghe;
 public:
-    CongViecLapTrinh(string ma, string ten, int ngay, string cn);
-    string getLoai();
+    CongViecLapTrinh(const string &ma, const string &ten, int ngay, const string &cn);
+    string getLoai() const override;
 };
 
 #endif
