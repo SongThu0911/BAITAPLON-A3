@@ -6,6 +6,40 @@
 #include <iostream>
 using namespace std;
 
+#include "NhanSu.h"
+#include <iostream>
+#include <cctype>
+using namespace std;
+
+enum BoLoc { TAT_CA, CHI_NHOM, CHI_DON };
+
+// in danh sach danh so, nguoi dung nhap so de chon
+// tra ve NULL neu khong co muc nao, nguoi dung chon 0 hoac het du lieu nhap
+static CongViec* chonCongViec(DuAn &da, BoLoc loc, const string &tieuDe) {
+    const auto &ds = da.getTatCaCV();
+    vector<CongViec*> hienCo;
+    for (int i = 0; i < (int)ds.size(); i++) {
+        if (loc == CHI_NHOM && !ds[i]->laNhom()) continue;
+        if (loc == CHI_DON && ds[i]->laNhom()) continue;
+        hienCo.push_back(ds[i].get());
+    }
+    if (hienCo.empty()) {
+        cout << "  Khong co muc nao phu hop. Hay tao truoc!\n";
+        return NULL;
+    }
+    cout << tieuDe << ":\n";
+    for (int i = 0; i < (int)hienCo.size(); i++) {
+        cout << "  " << i + 1 << ". [" << hienCo[i]->getMa() << "] " << hienCo[i]->getTen()
+             << " (" << hienCo[i]->getLoai() << ")";
+        if (hienCo[i]->getDaCoCha()) cout << " [da co cha]";
+        cout << "\n";
+    }
+    cout << "  0. Quay lai\n";
+    int chon = nhapSoNguyen("Chon so: ", 0, (int)hienCo.size());
+    if (cin.eof() || chon == 0) return NULL;
+    return hienCo[chon - 1];
+}
+
 void hienThiMenu() {
     cout << "\n========= QUAN LY DU AN & CONG VIEC =========\n";
     cout << "1. Tao nhom / cong viec\n";
@@ -28,6 +62,8 @@ void chucNangTao(DuAn &da) {
 
     string ma = nhapChuoi("Nhap ma (VD: G1, CV1): ");
     if (cin.eof()) return;
+    // doi ma ve chu hoa de "cv1" va "CV1" la mot
+    for (char &c : ma) c = toupper((unsigned char)c);
     if (da.timCongViec(ma) != NULL) {
         cout << "  Loi: Ma nay da ton tai!\n";
         return;
@@ -37,6 +73,7 @@ void chucNangTao(DuAn &da) {
     if (cin.eof()) return;
 
     CongViec* cv = NULL;
+    unique_ptr<CongViec> cv;
     if (loai == 1) {
         cv = CongViecFactory::taoNhom(ma, ten);
     } else {
@@ -56,6 +93,7 @@ void chucNangTao(DuAn &da) {
     }
 
     da.themCongViec(cv);
+    da.themCongViec(move(cv));
     cout << "  Da tao thanh cong!\n";
 }
 
@@ -85,6 +123,13 @@ void chucNangThemVaoNhom(DuAn &da) {
 
     string loi;
     if (nhom->themCongViec(con, loi)) {
+    CongViec* cha = chonCongViec(da, CHI_NHOM, "Chon nhom cha");
+    if (cha == NULL) return;
+    CongViec* con = chonCongViec(da, TAT_CA, "Chon cong viec/nhom con");
+    if (con == NULL) return;
+
+    string loi;
+    if (cha->themCongViec(con, loi)) {
         cout << "  Da them vao nhom thanh cong!\n";
     } else {
         cout << "  Loi: " << loi << "\n";
@@ -125,6 +170,21 @@ void chucNangPhanCong(DuAn &da) {
         return;
     }
 
+    CongViec* cv = chonCongViec(da, CHI_DON, "Chon cong viec don");
+    if (cv == NULL) return;
+
+    const auto &dsNS = da.getDsNhanSu();
+    cout << "Danh sach nhan su:\n";
+    for (int i = 0; i < (int)dsNS.size(); i++) {
+        cout << "  " << i + 1 << ". ";
+        dsNS[i]->hienThi();
+        cout << "\n";
+    }
+    cout << "  0. Quay lai\n";
+    int chon = nhapSoNguyen("Chon so: ", 0, (int)dsNS.size());
+    if (cin.eof() || chon == 0) return;
+
+    NhanSu* ns = dsNS[chon - 1].get();
     cv->phanCong(ns);
     cout << "  Da phan cong " << ns->getHoTen() << " lam " << cv->getTen() << "!\n";
 }
@@ -148,6 +208,8 @@ void chucNangCapNhatTienDo(DuAn &da) {
         cout << "  Loi: Nhom tu tinh tien do, khong sua truc tiep duoc!\n";
         return;
     }
+    CongViec* cv = chonCongViec(da, CHI_DON, "Chon cong viec don");
+    if (cv == NULL) return;
 
     double td = nhapSoThuc("Nhap tien do (0-100): ", 0, 100);
     if (cin.eof()) return;
