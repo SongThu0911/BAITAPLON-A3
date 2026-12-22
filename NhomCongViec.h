@@ -1,26 +1,28 @@
-#ifndef NHOM_CONG_VIEC_H
-#define NHOM_CONG_VIEC_H
+#ifndef NHOMCONGVIEC_H
+#define NHOMCONGVIEC_H
 
 #include "CongViec.h"
 #include <vector>
-#include <memory>
 #include <string>
 
+// NhomCongViec "is-a" CongViec vi nhom cung co ma, ten, so ngay, chi phi,
+// tien do va in duoc ra cay nhu mot cong viec. Nho do nhom chua duoc ca cong viec
+// don lan nhom khac qua cung kieu CongViec* (mau Composite), long nhieu tang.
 class NhomCongViec : public CongViec {
 private:
-    std::vector<std::shared_ptr<CongViec>> danhSachCon;
-
+    vector<CongViec*> dsCon;
 public:
-    NhomCongViec(std::string ma, std::string ten);
+    NhomCongViec(const string &ma, const string &ten);
 
-    std::string getLoai() const override;
-    bool chuaCongViec(const std::string& targetMa) const override;
-    bool themCongViec(const std::shared_ptr<CongViec>& cv, std::string& thongBaoLoi);
+    string getLoai() const override;
+    bool laNhom() const override { return true; }
+    bool chuaCongViec(const string &maCanTim) const override;
+    bool themCongViec(CongViec* cv, string &thongBaoLoi) override;
 
     int soNgay() const override;
     double chiPhi() const override;
     double tienDo() const override;
-    void inCay(int muc = 0) const override;
+    void inCay(int muc) const override;
 };
 
 #endif

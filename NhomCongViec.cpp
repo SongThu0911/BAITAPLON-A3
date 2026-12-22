@@ -1,92 +1,89 @@
 #include "NhomCongViec.h"
 #include <iostream>
 #include <iomanip>
-#include <utility>
-
 using namespace std;
 
-NhomCongViec::NhomCongViec(string ma, string ten)
-    : CongViec(move(ma), move(ten)) {}
+NhomCongViec::NhomCongViec(const string &ma, const string &ten)
+    : CongViec(ma, ten) {
+}
 
 string NhomCongViec::getLoai() const {
     return "Nhom cong viec";
 }
 
-bool NhomCongViec::chuaCongViec(const string& targetMa) const {
-    if (maCV == targetMa) return true;
-    for (const auto& con : danhSachCon) {
-        if (con && con->chuaCongViec(targetMa)) {
-            return true;
-        }
+bool NhomCongViec::chuaCongViec(const string &maCanTim) const {
+    if (maCV == maCanTim) return true;
+    for (int i = 0; i < (int)dsCon.size(); i++) {
+        if (dsCon[i]->chuaCongViec(maCanTim)) return true;
     }
     return false;
 }
 
-bool NhomCongViec::themCongViec(const shared_ptr<CongViec>& cv, string& thongBaoLoi) {
-    if (!cv) {
-        thongBaoLoi = "Cong viec khong ton tai.";
+bool NhomCongViec::themCongViec(CongViec* cv, string &thongBaoLoi) {
+    if (cv == NULL) {
+        thongBaoLoi = "Khong tim thay cong viec can them.";
         return false;
     }
-    if (cv->getMa() == this->maCV) {
-        thongBaoLoi = "Khong the them nhom '" + maCV + "' vao chinh no (tao vong lap truc tiep).";
+    // chan them chinh no vao no
+    if (*cv == *this) {
+        thongBaoLoi = "Khong the them nhom vao chinh no.";
         return false;
     }
-    if (cv->chuaCongViec(this->maCV)) {
-        thongBaoLoi = "Khong the them '" + cv->getMa() + "' vao '" + this->maCV +
-                      "' vi se tao thanh chu trinh (vong lap) trong cay cong viec.";
+    // chan vong lap (vd: A chua B, khong duoc them A vao B)
+    if (cv->chuaCongViec(maCV)) {
+        thongBaoLoi = "Khong the them vi bi vong lap.";
         return false;
     }
-    if (cv->getDaCoNhomCha()) {
-        thongBaoLoi = "Cong viec '" + cv->getMa() + "' da thuoc ve mot nhom khac.";
+    if (cv->getDaCoCha()) {
+        thongBaoLoi = "Cong viec nay da nam trong nhom khac roi.";
         return false;
     }
-
-    danhSachCon.push_back(cv);
-    cv->setDaCoNhomCha(true);
+    dsCon.push_back(cv);
+    cv->daCoCha = true;
     return true;
 }
 
 int NhomCongViec::soNgay() const {
-    int tongNgay = 0;
-    for (const auto& con : danhSachCon) {
-        if (con) tongNgay += con->soNgay();
+    int tong = 0;
+    for (int i = 0; i < (int)dsCon.size(); i++) {
+        tong += dsCon[i]->soNgay();
     }
-    return tongNgay;
+    return tong;
 }
 
 double NhomCongViec::chiPhi() const {
-    double tongChiPhi = 0.0;
-    for (const auto& con : danhSachCon) {
-        if (con) tongChiPhi += con->chiPhi();
+    double tong = 0;
+    for (int i = 0; i < (int)dsCon.size(); i++) {
+        tong += dsCon[i]->chiPhi();
     }
-    return tongChiPhi;
+    return tong;
 }
 
 double NhomCongViec::tienDo() const {
     int tongNgay = 0;
-    double tongTrongSo = 0.0;
-    for (const auto& con : danhSachCon) {
-        if (!con) continue;
-        int ngayCon = con->soNgay();
-        tongNgay += ngayCon;
-        tongTrongSo += con->tienDo() * ngayCon;
+    double tongTrongSo = 0;
+    for (int i = 0; i < (int)dsCon.size(); i++) {
+        int n = dsCon[i]->soNgay();
+        tongNgay += n;
+        tongTrongSo += dsCon[i]->tienDo() * n;
     }
-    return (tongNgay == 0) ? 0.0 : (tongTrongSo / tongNgay);
+    if (tongNgay == 0) return 0; // tranh chia cho 0 khi nhom rong
+    return tongTrongSo / tongNgay;
 }
 
 void NhomCongViec::inCay(int muc) const {
-    string indent(muc * 4, ' ');
-    cout << indent << "+ [" << maCV << "] " << tenCV
-         << " <NHOM> | "
-         << "Tong ngay: " << soNgay() << " | "
-         << "Tien do TB: " << fixed << setprecision(1) << tienDo() << "% | "
-         << "Tong chi phi: " << setprecision(0) << chiPhi() << " VND\n";
+    cout << string(muc * 3, ' ');
+    cout << "+ [" << maCV << "] " << tenCV
+         << " (NHOM) | Ngay: " << soNgay()
+         << " | Tien do TB: " << fixed << setprecision(2) << tienDo() << "%"
+         << " | Chi phi: " << setprecision(0) << chiPhi() << " VND\n";
 
-    if (danhSachCon.empty()) {
-        cout << indent << "    (Nhom trong)\n";
+    if (dsCon.empty()) {
+        cout << string((muc + 1) * 3, ' ');
+        cout << "(trong)\n";
     } else {
-        for (const auto& con : danhSachCon) {
-            if (con) con->inCay(muc + 1);
+        for (int i = 0; i < (int)dsCon.size(); i++) {
+            dsCon[i]->inCay(muc + 1);
         }
     }
 }
