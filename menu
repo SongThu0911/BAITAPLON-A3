@@ -1,0 +1,46 @@
+void hienThiMenu() {
+    cout << "\n\n========== QUAN LY DU AN VA CONG VIEC ==========\n";
+    cout << "1. Tao nhom / cong viec\n";
+    cout << "2. Them cong viec vao nhom\n";
+    cout << "3. Phan cong nhan su\n";
+    cout << "4. Cap nhat tien do\n";
+    cout << "5. In cay cong viec\n";
+    cout << "6. Bao cao chi phi va tien do\n";
+    cout << "0. Thoat\n";
+    cout << "================================================\n";
+}
+
+int main() {
+    cout << "CHUONG TRINH QUAN LY DU AN VA CONG VIEC\n";
+    string tenDuAn = nhapChuoiKhongRong("Nhap ten du an: ");
+    DuAn duAn(tenDuAn);
+
+    while (true) {
+        hienThiMenu();
+        int chon = nhapSoNguyen("Nhap lua chon: ", 0, 6);
+
+        switch (chon) {
+            case 1:
+                chucNangTaoNhomHoacCongViec(duAn);
+                break;
+            case 2:
+                chucNangThemCongViecVaoNhom(duAn);
+                break;
+            case 3:
+                chucNangPhanCongNhanSu(duAn);
+                break;
+            case 4:
+                chucNangCapNhatTienDo(duAn);
+                break;
+            case 5:
+                chucNangInCayCongViec(duAn);
+                break;
+            case 6:
+                chucNangBaoCao(duAn);
+                break;
+            case 0:
+                cout << "\nDa thoat chuong trinh. Tam biet!\n";
+                return 0;
+        }
+    }
+}
