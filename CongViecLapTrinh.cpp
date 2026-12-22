@@ -1,10 +1,18 @@
+
 #include "CongViecLapTrinh.h"
 
-CongViecLapTrinh::CongViecLapTrinh(string ma, string ten, int ngay, string cn)
-    : CongViecDon(ma, ten, ngay) {
-    congNghe = cn;
+CongViecLapTrinh::CongViecLapTrinh(
+    string ma, string ten,
+    int ngay, double tienDo,
+    double donGia, string ngonNgu
+) : CongViecDon(ma, ten, ngay, tienDo, donGia) {
+
+    ngonNguLapTrinh = ngonNgu;
 }
 
-string CongViecLapTrinh::getLoai() {
-    return "Lap trinh - " + congNghe;
+void CongViecLapTrinh::hienThi() {
+    CongViecDon::hienThi();
+
+    cout << "Ngon ngu lap trinh: "
+         << ngonNguLapTrinh << endl;
 }
