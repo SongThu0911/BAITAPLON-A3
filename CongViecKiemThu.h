@@ -5,12 +5,12 @@
 
 class CongViecKiemThu : public CongViecLapTrinh {
 private:
-    string loaiKiemThu;
+    string loaiTest;
     double chiPhiMoiTruong;
 public:
-    CongViecKiemThu(string ma, string ten, int ngay, string cn, string loaiTest, double cpMT);
-    double chiPhi();
-    string getLoai();
+    CongViecKiemThu(const string &ma, const string &ten, int ngay, const string &cn, const string &test, double cpMT);
+    double chiPhi() const override;
+    string getLoai() const override;
 };
 
 #endif
