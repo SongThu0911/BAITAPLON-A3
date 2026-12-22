@@ -1,6 +1,11 @@
 #include "Menu.h"
 #include "Input.h"
 #include "CongViecFactory.h"
+#include "NhomCongViec.h"
+#include "CongViecDon.h"
+#include <iostream>
+using namespace std;
+
 #include "NhanSu.h"
 #include <iostream>
 #include <cctype>
@@ -67,6 +72,7 @@ void chucNangTao(DuAn &da) {
     string ten = nhapChuoi("Nhap ten: ");
     if (cin.eof()) return;
 
+    CongViec* cv = NULL;
     unique_ptr<CongViec> cv;
     if (loai == 1) {
         cv = CongViecFactory::taoNhom(ma, ten);
@@ -86,12 +92,37 @@ void chucNangTao(DuAn &da) {
         }
     }
 
+    da.themCongViec(cv);
     da.themCongViec(move(cv));
     cout << "  Da tao thanh cong!\n";
 }
 
 void chucNangThemVaoNhom(DuAn &da) {
     cout << "\n--- THEM CONG VIEC VAO NHOM ---\n";
+    if (da.getTatCaCV().empty()) {
+        cout << "  Du an chua co cong viec nao.\n";
+        return;
+    }
+
+    string maNhom = nhapChuoi("Nhap ma nhom cha: ");
+    if (cin.eof()) return;
+    CongViec* cha = da.timCongViec(maNhom);
+    if (cha == NULL) {
+        cout << "  Loi: Khong tim thay ma " << maNhom << "!\n";
+        return;
+    }
+    NhomCongViec* nhom = dynamic_cast<NhomCongViec*>(cha);
+    if (nhom == NULL) {
+        cout << "  Loi: Day la cong viec don, khong phai nhom!\n";
+        return;
+    }
+
+    string maCon = nhapChuoi("Nhap ma cong viec/nhom con: ");
+    if (cin.eof()) return;
+    CongViec* con = da.timCongViec(maCon);
+
+    string loi;
+    if (nhom->themCongViec(con, loi)) {
     CongViec* cha = chonCongViec(da, CHI_NHOM, "Chon nhom cha");
     if (cha == NULL) return;
     CongViec* con = chonCongViec(da, TAT_CA, "Chon cong viec/nhom con");
@@ -107,6 +138,38 @@ void chucNangThemVaoNhom(DuAn &da) {
 
 void chucNangPhanCong(DuAn &da) {
     cout << "\n--- PHAN CONG NHAN SU ---\n";
+    if (da.getTatCaCV().empty()) {
+        cout << "  Du an chua co cong viec nao.\n";
+        return;
+    }
+
+    vector<NhanSu*> &dsNS = da.getDsNhanSu();
+    for (int i = 0; i < (int)dsNS.size(); i++) {
+        dsNS[i]->hienThi();
+        cout << "\n";
+    }
+
+    string maCV = nhapChuoi("Nhap ma cong viec don: ");
+    if (cin.eof()) return;
+    CongViec* tim = da.timCongViec(maCV);
+    if (tim == NULL) {
+        cout << "  Loi: Khong tim thay cong viec nay!\n";
+        return;
+    }
+    CongViecDon* cv = dynamic_cast<CongViecDon*>(tim);
+    if (cv == NULL) {
+        cout << "  Loi: Khong phan cong truc tiep cho nhom duoc!\n";
+        return;
+    }
+
+    string maNS = nhapChuoi("Nhap ma nhan su: ");
+    if (cin.eof()) return;
+    NhanSu* ns = da.timNhanSu(maNS);
+    if (ns == NULL) {
+        cout << "  Loi: Khong tim thay nhan su nay!\n";
+        return;
+    }
+
     CongViec* cv = chonCongViec(da, CHI_DON, "Chon cong viec don");
     if (cv == NULL) return;
 
@@ -128,6 +191,23 @@ void chucNangPhanCong(DuAn &da) {
 
 void chucNangCapNhatTienDo(DuAn &da) {
     cout << "\n--- CAP NHAT TIEN DO ---\n";
+    if (da.getTatCaCV().empty()) {
+        cout << "  Du an chua co cong viec nao.\n";
+        return;
+    }
+
+    string maCV = nhapChuoi("Nhap ma cong viec don: ");
+    if (cin.eof()) return;
+    CongViec* tim = da.timCongViec(maCV);
+    if (tim == NULL) {
+        cout << "  Loi: Khong tim thay cong viec nay!\n";
+        return;
+    }
+    CongViecDon* cv = dynamic_cast<CongViecDon*>(tim);
+    if (cv == NULL) {
+        cout << "  Loi: Nhom tu tinh tien do, khong sua truc tiep duoc!\n";
+        return;
+    }
     CongViec* cv = chonCongViec(da, CHI_DON, "Chon cong viec don");
     if (cv == NULL) return;
 
