@@ -1,47 +1,44 @@
-#include "CongViecDon.h"
+#include "BaoCao.h"
 #include <iostream>
 #include <iomanip>
-using namespace std;
-CongViecDon::CongViecDon(const string &ma, const string &ten, int ngay)
-    : CongViec(ma, ten), soNgayLam(ngay), phanTram(0), nguoiPhuTrach(NULL) {
-}
-bool CongViecDon::phanCong(NhanSu* ns) {
-    nguoiPhuTrach = ns;
-    return true;
+
+void BaoCao::inBaoCaoTongHop(const DuAn& duAn) {
+    std::cout << "\n========================================\n";
+    std::cout << "   BAO CAO TONG HOP DU AN: " << duAn.getTenDuAn() << "\n";
+    std::cout << "========================================\n";
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << "- Tong so nhan su    : " << duAn.getDsNhanSu().size() << " nguoi\n";
+    std::cout << "- So hang muc goc    : " << duAn.getDsCongViecGoc().size() << " hang muc\n";
+    std::cout << "- Tong so ngay       : " << duAn.tongSoNgay() << " ngay\n";
+    std::cout << "- Tong chi phi       : " << duAn.tongChiPhi() << " VND\n";
+    std::cout << "- Tien do hoan thanh : " << duAn.tongTienDo() << " %\n";
+    std::cout << "========================================\n";
 }
 
-bool CongViecDon::capNhatTienDo(double td) {
-    if (td < 0) td = 0;
-    if (td > 100) td = 100;
-    phanTram = td;
-    return true;
-}
+void BaoCao::inBaoCaoChiTietTheoHangMuc(const DuAn& duAn) {
+    const auto& ds = duAn.getDsCongViecGoc();
+    if (ds.empty()) {
+        std::cout << "\n[Thong bao] Du an chua co cong viec nao.\n";
+        return;
+    }
 
-int CongViecDon::soNgay() const {
-    return soNgayLam;
-}
+    std::cout << "\n----------------------------------------------------------------------\n";
+    std::cout << std::left
+              << std::setw(10) << "Ma"
+              << std::setw(28) << "Ten hang muc"
+              << std::setw(10) << "So ngay"
+              << std::setw(14) << "Chi phi"
+              << "Tien do\n";
+    std::cout << "----------------------------------------------------------------------\n";
 
-double CongViecDon::tienDo() const {
-    return phanTram;
-}
-
-double CongViecDon::chiPhi() const {
-    if (nguoiPhuTrach == NULL) return 0;
-    return nguoiPhuTrach->tinhChiPhi(soNgayLam);
-}
-
-string CongViecDon::getLoai() const {
-    return "Cong viec don";
-}
-
-void CongViecDon::inCay(int muc) const {
-    cout << string(muc * 3, ' ');
-    cout << "- [" << maCV << "] " << tenCV
-         << " (" << getLoai() << ") | Ngay: " << soNgay()
-         << " | Tien do: " << fixed << setprecision(2) << tienDo() << "%"
-         << " | Chi phi: " << setprecision(0) << chiPhi() << " VND"
-         << " | Nguoi lam: ";
-    if (nguoiPhuTrach != NULL) cout << nguoiPhuTrach->getHoTen();
-    else cout << "Chua co";
-    cout << "\n";
+    std::cout << std::fixed << std::setprecision(1);
+    for (const CongViec* cv : ds) {
+        std::cout << std::left
+                  << std::setw(10) << cv->getMa()
+                  << std::setw(28) << cv->getTen()
+                  << std::setw(10) << cv->soNgay()
+                  << std::setw(14) << std::setprecision(0) << cv->chiPhi()
+                  << std::setprecision(1) << cv->tienDo() << "%\n";
+    }
+    std::cout << "----------------------------------------------------------------------\n";
 }
