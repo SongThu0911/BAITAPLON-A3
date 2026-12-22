@@ -2,11 +2,9 @@
 #include <iostream>
 #include <iomanip>
 using namespace std;
-
 CongViecDon::CongViecDon(const string &ma, const string &ten, int ngay)
     : CongViec(ma, ten), soNgayLam(ngay), phanTram(0), nguoiPhuTrach(NULL) {
 }
-
 bool CongViecDon::phanCong(NhanSu* ns) {
     nguoiPhuTrach = ns;
     return true;
